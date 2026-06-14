@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>天道档案馆 · Tiandao Archive — Celestial Cultivation Records</title>
+<style>
+/* ─── PIXEL FONT IMPORTS ─── */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&family=Share+Tech+Mono&display=swap');
+
+/* ─── DESIGN TOKENS ─── */
+:root {
+  --void:        #08060f;
+  --abyss:       #0d0a1a;
+  --deep:        #130f24;
+  --chamber:     #1a1530;
+  --veil:        #241e42;
+  --mist:        #2e2658;
+
+  --gold:        #c9a227;
+  --gold-bright: #f0c040;
+  --gold-dim:    #7a5f0f;
+  --jade:        #3ec98a;
+  --jade-dim:    #1a6644;
+  --azure:       #4a9eff;
+  --crimson:     #d94f5c;
+  --spirit:      #a78bfa;
+  --spirit-dim:  #4c3880;
+
+  --scroll-bg:   #1c1428;
+  --scroll-edge: #3a2d5c;
+
+  --text-prime:  #e8dfc8;
+  --text-gold:   #c9a227;
+  --text-jade:   #3ec98a;
+  --text-muted:  #7a6e9a;
+  --text-ghost:  #4a4168;
+
+  --px: 2px; /* pixel grid unit */
+
+  --font-display: 'Cinzel Decorative', serif;
+  --font-title:   'Cinzel', serif;
+  --font-body:    'IM Fell English', serif;
+  --font-mono:    'Share Tech Mono', monospace;
+}
+
+/* ─── RESET & BASE ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--void);
+  color: var(--text-prime);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-x: hidden;
+  cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'><text y='16' font-size='16'>✦</text></svg>") 10 10, auto;
+}
+
+/* ─── PIXEL BORDER MIXIN (image-rendered crisp) ─── */
+.px-border {
+  image-rendering: pixelated;
+  border: 2px solid var(--gold-dim);
+  box-shadow:
+    0 0 0 1px var(--void),
+    inset 0 0 0 1px var(--veil),
+    0 0 20px rgba(201,162,39,0.08);
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 8px; background: var(--abyss); }
+::-webkit-scrollbar-thumb { background: var(--veil); border: 1px solid var(--gold-dim); }
+::-webkit-scrollbar-thumb:hover { background: var(--spirit-dim); }
+
+/* ════════════════════════════════════
+   PARTICLE CANVAS
+   ════════════════════════════════════ */
+#qi-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+}
+
+/* ════════════════════════════════════
+   NAVIGATION — SECT HEADER
+   ════════════════════════════════════ */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: linear-gradient(180deg, rgba(8,6,15,0.98) 0%, rgba(8,6,15,0.85) 100%);
+  border-bottom: 1px solid var(--gold-dim);
+  backdrop-filter: blur(12px);
+  padding: 0 2rem;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.nav-sigil {
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-size: 18px;
+  position: relative;
+  animation: sigil-pulse 3s ease-in-out infinite;
+}
+.nav-sigil::before, .nav-sigil::after {
+  content: '';
+  position: absolute;
+  border: 1px solid var(--gold-dim);
+  opacity: 0.4;
+}
+.nav-sigil::before { inset: -4px; }
+.nav-sigil::after  { inset: -7px; animation: sigil-spin 12s linear infinite; }
+
+@keyframes sigil-pulse { 0%,100%{box-shadow:0 0 8px rgba(201,162,39,0.3)} 50%{box-shadow:0 0 20px rgba(201,162,39,0.7)} }
+@keyframes sigil-spin  { to { transform: rotate(360deg); } }
+
+.nav-name {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+}
+.nav-subtitle {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--text-muted);
+  letter-spacing: 0.15em;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  list-style: none;
+  flex: 1;
+  justify-content: center;
+}
+
+.nav-links a {
+  font-family: var(--font-title);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+  position: relative;
+}
+.nav-links a:hover {
+  color: var(--gold);
+  border-color: var(--gold-dim);
+  background: rgba(201,162,39,0.06);
+}
+.nav-links a.active {
+  color: var(--gold-bright);
+  border-color: var(--gold);
+  background: rgba(201,162,39,0.1);
+}
+
+.nav-search-mini {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--chamber);
+  border: 1px solid var(--veil);
+  padding: 0.3rem 0.7rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.nav-search-mini:hover { border-color: var(--gold-dim); }
+.nav-search-mini span { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-ghost); }
+.nav-search-mini .icon { color: var(--text-muted); font-size: 0.8rem; }
+
+/* ════════════════════════════════════
+   HERO — SECT GATE
+   ════════════════════════════════════ */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 2rem 4rem;
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* Floating mountain silhouettes */
+.hero-mountains {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 40%;
+  pointer-events: none;
+}
+
+.mountain {
+  position: absolute;
+  bottom: 0;
+  image-rendering: pixelated;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 20%, rgba(74,158,255,0.06) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 30% at 30% 60%, rgba(167,139,250,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 50% at 70% 50%, rgba(62,201,138,0.04) 0%, transparent 60%),
+    linear-gradient(180deg, #08060f 0%, #0d0a1a 40%, #130f24 100%);
+  z-index: -1;
+}
+
+.hero-gate {
+  text-align: center;
+  max-width: 860px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Gate decorative frame */
+.gate-frame {
+  position: relative;
+  padding: 3rem 4rem;
+  margin-bottom: 2.5rem;
+}
+.gate-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--gold-dim);
+  opacity: 0.5;
+}
+.gate-frame::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid var(--gold-dim);
+  opacity: 0.25;
+}
+
+/* Corner ornaments */
+.gate-frame .corner {
+  position: absolute;
+  width: 20px; height: 20px;
+  border-color: var(--gold);
+  border-style: solid;
+}
+.corner-tl { top: 0; left: 0;  border-width: 2px 0 0 2px; }
+.corner-tr { top: 0; right: 0; border-width: 2px 2px 0 0; }
+.corner-bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+.corner-br { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+
+.hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  color: var(--jade);
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+.hero-eyebrow::before, .hero-eyebrow::after {
+  content: '◆';
+  color: var(--jade-dim);
+  font-size: 0.5rem;
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 5vw, 3.5rem);
+  color: var(--gold-bright);
+  line-height: 1.1;
+  margin-bottom: 0.5rem;
+  text-shadow: 0 0 40px rgba(201,162,39,0.4), 0 0 80px rgba(201,162,39,0.15);
+  letter-spacing: 0.03em;
+}
+
+.hero-hanzi {
+  font-family: var(--font-display);
+  font-size: clamp(0.9rem, 2vw, 1.2rem);
+  color: var(--text-muted);
+  letter-spacing: 0.5em;
+  margin-bottom: 1.5rem;
+  display: block;
+}
+
+.hero-desc {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--text-prime);
+  max-width: 560px;
+  margin: 0 auto 2rem;
+  opacity: 0.85;
+  line-height: 1.8;
+}
+
+/* Realm stat pills */
+.hero-stats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.5rem;
+}
+
+.stat-pill {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--veil);
+  color: var(--text-muted);
+  letter-spacing: 0.12em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.stat-pill .val {
+  color: var(--gold);
+  font-size: 0.8rem;
+}
+.stat-pill .dot {
+  width: 4px; height: 4px;
+  background: var(--jade);
+  animation: blink 1.5s step-start infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* CTA buttons */
+.hero-ctas {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn {
+  font-family: var(--font-title);
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  padding: 0.8rem 2rem;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #a07010, #c9a227, #a07010);
+  color: var(--void);
+  font-weight: 700;
+  box-shadow: 0 0 20px rgba(201,162,39,0.25);
+}
+.btn-primary:hover {
+  box-shadow: 0 0 35px rgba(201,162,39,0.5);
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, #b88018, #f0c040, #b88018);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--jade);
+  border: 1px solid var(--jade-dim);
+}
+.btn-secondary:hover {
+  background: rgba(62,201,138,0.08);
+  border-color: var(--jade);
+  box-shadow: 0 0 20px rgba(62,201,138,0.15);
+}
+
+/* Scroll indicator */
+.scroll-hint {
+  margin-top: 3rem;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-ghost);
+  letter-spacing: 0.2em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  animation: float 2s ease-in-out infinite;
+}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+
+/* ════════════════════════════════════
+   SEARCH SHRINE
+   ════════════════════════════════════ */
+.search-shrine {
+  position: relative;
+  z-index: 10;
+  padding: 4rem 2rem;
+  background: linear-gradient(180deg, var(--void) 0%, var(--abyss) 100%);
+  border-top: 1px solid var(--veil);
+  border-bottom: 1px solid var(--veil);
+}
+
+.search-shrine-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.shrine-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  color: var(--text-ghost);
+  margin-bottom: 1.5rem;
+}
+
+.search-vessel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border: 1px solid var(--gold-dim);
+  background: var(--chamber);
+  box-shadow: 0 0 30px rgba(201,162,39,0.08), inset 0 1px 0 rgba(255,255,255,0.03);
+  transition: all 0.3s;
+  margin-bottom: 1.5rem;
+}
+.search-vessel:focus-within {
+  border-color: var(--gold);
+  box-shadow: 0 0 40px rgba(201,162,39,0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+.search-rune {
+  padding: 0 1rem;
+  color: var(--gold-dim);
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.search-vessel input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--text-prime);
+  padding: 1rem 0;
+  min-width: 0;
+}
+.search-vessel input::placeholder { color: var(--text-ghost); font-style: italic; }
+
+.search-vessel button {
+  background: var(--gold);
+  color: var(--void);
+  border: none;
+  padding: 0.9rem 1.5rem;
+  font-family: var(--font-title);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.search-vessel button:hover { background: var(--gold-bright); }
+
+.search-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.tag-realm    { border-color: var(--azure);   color: var(--azure);  }
+.tag-sect     { border-color: var(--gold-dim); color: var(--gold);   }
+.tag-artifact { border-color: var(--jade-dim); color: var(--jade);   }
+.tag-technique{ border-color: var(--spirit-dim);color:var(--spirit); }
+.tag-story    { border-color: var(--crimson);  color: var(--crimson);}
+
+.tag:hover { background: rgba(255,255,255,0.05); transform: translateY(-1px); }
+.tag.active { background: rgba(255,255,255,0.08); }
+
+/* ════════════════════════════════════
+   MAIN CONTENT GRID
+   ════════════════════════════════════ */
+.main-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 4rem 2rem;
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 3rem;
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 900px) {
+  .main-grid { grid-template-columns: 1fr; }
+}
+
+/* ── SECTION HEADINGS ── */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.section-title {
+  font-family: var(--font-title);
+  font-size: 0.8rem;
+  letter-spacing: 0.25em;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.section-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold-dim), transparent);
+}
+.section-rune {
+  font-size: 0.6rem;
+  color: var(--text-ghost);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+/* ─── FEATURED SCROLL (Hero Post) ─── */
+.featured-scroll {
+  position: relative;
+  background: var(--scroll-bg);
+  border: 1px solid var(--scroll-edge);
+  padding: 2.5rem;
+  margin-bottom: 2rem;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.featured-scroll:hover { border-color: var(--gold-dim); transform: translateY(-2px); box-shadow: 0 8px 40px rgba(0,0,0,0.4); }
+
+/* Scroll texture overlay */
+.featured-scroll::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(255,255,255,0.012) 31px, rgba(255,255,255,0.012) 32px);
+  pointer-events: none;
+}
+
+.scroll-watermark {
+  position: absolute;
+  right: -10px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 8rem;
+  color: rgba(201,162,39,0.03);
+  font-family: var(--font-display);
+  pointer-events: none;
+  user-select: none;
+}
+
+.scroll-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.15em;
+  padding: 0.25rem 0.6rem;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--gold-dim);
+  color: var(--gold);
+  background: rgba(201,162,39,0.06);
+}
+.scroll-badge-dot { width: 5px; height: 5px; background: var(--gold); animation: blink 1.5s step-start infinite; }
+
+.scroll-title {
+  font-family: var(--font-title);
+  font-size: 1.5rem;
+  color: var(--text-prime);
+  margin-bottom: 0.75rem;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.scroll-title:hover { color: var(--gold-bright); }
+
+.scroll-excerpt {
+  font-family: var(--font-body);
+  font-style: italic;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+  line-height: 1.75;
+}
+
+.scroll-meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.scroll-meta-item {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: var(--text-ghost);
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.scroll-meta-item .accent { color: var(--jade); }
+.scroll-realm {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--jade-dim);
+  color: var(--jade);
+  letter-spacing: 0.1em;
+}
+
+/* ─── POST GRID ─── */
+.post-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+@media (max-width: 600px) { .post-grid { grid-template-columns: 1fr; } }
+
+/* Jade Slip card */
+.jade-slip {
+  background: var(--deep);
+  border: 1px solid var(--veil);
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.jade-slip::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--spirit-dim), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.jade-slip:hover { border-color: var(--spirit-dim); transform: translateY(-2px); box-shadow: 0 6px 30px rgba(0,0,0,0.3); }
+.jade-slip:hover::after { opacity: 1; }
+
+.slip-category {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.15em;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.slip-category .cat-dot { width: 6px; height: 6px; }
+
+.slip-title {
+  font-family: var(--font-title);
+  font-size: 0.95rem;
+  color: var(--text-prime);
+  margin-bottom: 0.6rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.slip-excerpt {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-style: italic;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.slip-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--text-ghost);
+}
+.slip-qi { color: var(--spirit); }
+
+/* ─── LOAD MORE ─── */
+.load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--veil);
+  color: var(--text-muted);
+  font-family: var(--font-title);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  padding: 0.7rem 2rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-ghost:hover { border-color: var(--gold-dim); color: var(--gold); }
+
+/* ════════════════════════════════════
+   SIDEBAR — CULTIVATION PANEL
+   ════════════════════════════════════ */
+.sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
+
+.panel {
+  background: var(--deep);
+  border: 1px solid var(--veil);
+  padding: 1.5rem;
+  position: relative;
+}
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 1.5rem; right: 1.5rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+}
+
+.panel-title {
+  font-family: var(--font-title);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.panel-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--veil);
+}
+
+/* Realm progression bar */
+.realm-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+.realm-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  padding: 0.4rem;
+}
+.realm-item:hover { background: rgba(255,255,255,0.02); }
+
+.realm-sigil {
+  width: 28px; height: 28px;
+  border: 1px solid;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+.realm-info { flex: 1; min-width: 0; }
+.realm-name {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: var(--text-prime);
+  margin-bottom: 0.2rem;
+}
+.realm-bar-wrap {
+  height: 3px;
+  background: var(--chamber);
+  position: relative;
+}
+.realm-bar {
+  height: 100%;
+  transition: width 0.8s ease;
+}
+.realm-count {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--text-ghost);
+  flex-shrink: 0;
+}
+
+/* Ranking panel */
+.rank-list { display: flex; flex-direction: column; gap: 0; }
+.rank-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--veil);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.rank-item:last-child { border-bottom: none; }
+.rank-item:hover .rank-title { color: var(--gold); }
+
+.rank-num {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.rank-num.gold-num   { color: var(--gold-bright); font-size: 0.75rem; }
+.rank-num.silver-num { color: #c0c0c0; }
+.rank-num.bronze-num { color: #cd7f32; }
+
+.rank-title {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  color: var(--text-prime);
+  flex: 1;
+  transition: color 0.2s;
+  line-height: 1.3;
+}
+.rank-views {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--text-ghost);
+  flex-shrink: 0;
+}
+
+/* Announcement ticker */
+.edict-panel {
+  border-color: var(--gold-dim);
+  background: linear-gradient(135deg, var(--deep), rgba(201,162,39,0.03));
+}
+.edict-scroll {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 0.85rem;
+  color: var(--text-prime);
+  line-height: 1.7;
+  border-left: 2px solid var(--gold-dim);
+  padding-left: 1rem;
+}
+.edict-sign {
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--text-ghost);
+  text-align: right;
+}
+
+/* Quick nav pills */
+.path-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.path-item {
+  padding: 0.6rem 0.5rem;
+  border: 1px solid var(--veil);
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  text-decoration: none;
+  display: block;
+}
+.path-item:hover { border-color: var(--spirit-dim); color: var(--spirit); background: rgba(167,139,250,0.05); }
+.path-item .path-icon { display: block; font-size: 1rem; margin-bottom: 0.25rem; }
+
+/* ════════════════════════════════════
+   REALMS SHOWCASE
+   ════════════════════════════════════ */
+.realms-section {
+  position: relative;
+  z-index: 1;
+  padding: 5rem 2rem;
+  background: linear-gradient(180deg, var(--abyss) 0%, var(--deep) 100%);
+  border-top: 1px solid var(--veil);
+}
+
+.realms-inner { max-width: 1200px; margin: 0 auto; }
+
+.realms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.realm-card {
+  position: relative;
+  padding: 2rem 1.5rem;
+  border: 1px solid;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-align: center;
+  overflow: hidden;
+  text-decoration: none;
+  display: block;
+}
+.realm-card:hover { transform: translateY(-4px); }
+.realm-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.realm-card:hover::before { opacity: 1; }
+
+.realm-card .r-icon { font-size: 2rem; margin-bottom: 0.75rem; display: block; }
+.realm-card .r-name {
+  font-family: var(--font-title);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  margin-bottom: 0.25rem;
+  display: block;
+}
+.realm-card .r-sub {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.08em;
+  opacity: 0.6;
+}
+.realm-card .r-count {
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  display: block;
+  opacity: 0.5;
+}
+
+.rc-azure   { border-color: rgba(74,158,255,0.3);  color: var(--azure);  background: rgba(74,158,255,0.03); }
+.rc-azure:hover   { border-color: var(--azure); background: rgba(74,158,255,0.08); box-shadow: 0 0 30px rgba(74,158,255,0.15); }
+.rc-gold    { border-color: rgba(201,162,39,0.3);   color: var(--gold);   background: rgba(201,162,39,0.03); }
+.rc-gold:hover    { border-color: var(--gold); background: rgba(201,162,39,0.08); box-shadow: 0 0 30px rgba(201,162,39,0.15); }
+.rc-jade    { border-color: rgba(62,201,138,0.3);   color: var(--jade);   background: rgba(62,201,138,0.03); }
+.rc-jade:hover    { border-color: var(--jade); background: rgba(62,201,138,0.08); box-shadow: 0 0 30px rgba(62,201,138,0.15); }
+.rc-spirit  { border-color: rgba(167,139,250,0.3);  color: var(--spirit); background: rgba(167,139,250,0.03); }
+.rc-spirit:hover  { border-color: var(--spirit); background: rgba(167,139,250,0.08); box-shadow: 0 0 30px rgba(167,139,250,0.15); }
+.rc-crimson { border-color: rgba(217,79,92,0.3);    color: var(--crimson);background: rgba(217,79,92,0.03); }
+.rc-crimson:hover { border-color: var(--crimson); background: rgba(217,79,92,0.08); box-shadow: 0 0 30px rgba(217,79,92,0.15); }
+.rc-muted   { border-color: rgba(122,95,15,0.3);    color: var(--text-muted); background: rgba(122,95,15,0.03); }
+.rc-muted:hover   { border-color: var(--gold-dim); background: rgba(122,95,15,0.06); }
+
+/* ════════════════════════════════════
+   FOOTER — SECT SEAL
+   ════════════════════════════════════ */
+.footer {
+  position: relative;
+  z-index: 1;
+  padding: 4rem 2rem 2rem;
+  border-top: 1px solid var(--veil);
+  background: var(--abyss);
+  text-align: center;
+}
+
+.footer-seal {
+  width: 60px; height: 60px;
+  border: 2px solid var(--gold-dim);
+  margin: 0 auto 1.5rem;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem;
+  color: var(--gold-dim);
+  position: relative;
+}
+.footer-seal::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--gold-dim);
+  opacity: 0.4;
+}
+
+.footer-name {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+}
+.footer-sub {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: var(--text-ghost);
+  letter-spacing: 0.2em;
+  margin-bottom: 2rem;
+}
+
+.footer-links {
+  display: flex;
+  gap: 2rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+.footer-links a {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-ghost);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--gold); }
+
+.footer-copy {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--text-ghost);
+  opacity: 0.5;
+  letter-spacing: 0.1em;
+}
+
+/* ════════════════════════════════════
+   SEARCH MODAL
+   ════════════════════════════════════ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(8,6,15,0.9);
+  backdrop-filter: blur(8px);
+  z-index: 200;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 10vh;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+
+.modal {
+  background: var(--deep);
+  border: 1px solid var(--gold-dim);
+  width: 100%;
+  max-width: 680px;
+  max-height: 70vh;
+  overflow-y: auto;
+  box-shadow: 0 0 80px rgba(201,162,39,0.15), 0 40px 80px rgba(0,0,0,0.5);
+  transform: translateY(-20px);
+  transition: transform 0.3s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+
+.modal-head {
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--veil);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.modal-head .search-rune { color: var(--gold); }
+.modal-head input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--text-prime);
+}
+.modal-head input::placeholder { color: var(--text-ghost); }
+.modal-close {
+  background: none; border: none; color: var(--text-ghost);
+  cursor: pointer; font-size: 1.2rem; padding: 0.25rem;
+}
+.modal-close:hover { color: var(--text-prime); }
+
+.modal-results { padding: 1rem; }
+.modal-section-label {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  color: var(--text-ghost);
+  padding: 0.5rem 0.5rem 0.75rem;
+}
+
+.result-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s;
+}
+.result-row:hover { background: rgba(255,255,255,0.03); border-color: var(--veil); }
+.result-icon { font-size: 1.2rem; flex-shrink: 0; }
+.result-info { flex: 1; min-width: 0; }
+.result-title { font-family: var(--font-title); font-size: 0.85rem; color: var(--text-prime); }
+.result-sub { font-family: var(--font-mono); font-size: 0.55rem; color: var(--text-ghost); margin-top: 0.15rem; }
+.result-tag { font-family: var(--font-mono); font-size: 0.5rem; padding: 0.15rem 0.4rem; border: 1px solid var(--jade-dim); color: var(--jade); }
+
+/* ════════════════════════════════════
+   PIXEL ART SVG MOUNTAINS
+   ════════════════════════════════════ */
+</style>
+</head>
+<body>
+
+<!-- Qi particle canvas -->
+<canvas id="qi-canvas"></canvas>
+
+<!-- ═══ NAVIGATION ═══ -->
+<nav class="nav">
+  <a href="#" class="nav-brand">
+    <div class="nav-sigil">☯</div>
+    <div>
+      <div class="nav-name">天道档案馆</div>
+      <div class="nav-subtitle">TIANDAO ARCHIVE</div>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#" class="active">◈ Home</a></li>
+    <li><a href="#realms">◈ Realms</a></li>
+    <li><a href="#">◈ Techniques</a></li>
+    <li><a href="#">◈ Sects</a></li>
+    <li><a href="#">◈ Artifacts</a></li>
+    <li><a href="#">◈ Chronicles</a></li>
+    <li><a href="#">◈ Write</a></li>
+  </ul>
+  <div class="nav-search-mini" onclick="openSearch()">
+    <span class="icon">⌕</span>
+    <span>Search the Archive…</span>
+    <span style="font-family:var(--font-mono);font-size:0.55rem;color:var(--text-ghost);margin-left:0.5rem;">⌘K</span>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+
+  <!-- Pixel mountains -->
+  <svg class="hero-mountains" viewBox="0 0 1440 240" preserveAspectRatio="none" style="image-rendering:pixelated">
+    <!-- Back mountains -->
+    <polygon points="0,240 120,80 240,140 360,60 480,120 600,40 720,100 840,50 960,110 1080,30 1200,90 1320,60 1440,100 1440,240" fill="rgba(19,15,36,0.8)"/>
+    <!-- Mid mountains -->
+    <polygon points="0,240 160,140 280,180 400,110 520,170 640,90 760,160 880,100 1000,160 1120,80 1240,140 1440,120 1440,240" fill="rgba(13,10,26,0.9)"/>
+    <!-- Front hills -->
+    <polygon points="0,240 200,200 400,220 600,195 800,215 1000,190 1200,210 1440,200 1440,240" fill="var(--void)"/>
+
+    <!-- Floating islets -->
+    <rect x="580" y="50" width="80" height="12" fill="rgba(62,201,138,0.15)" rx="0"/>
+    <rect x="590" y="38" width="60" height="12" fill="rgba(62,201,138,0.1)" rx="0"/>
+    <rect x="600" y="26" width="40" height="12" fill="rgba(62,201,138,0.07)" rx="0"/>
+    <!-- Glow under islet -->
+    <ellipse cx="620" cy="64" rx="30" ry="4" fill="rgba(62,201,138,0.12)"/>
+
+    <rect x="900" y="30" width="60" height="10" fill="rgba(74,158,255,0.12)" rx="0"/>
+    <rect x="908" y="20" width="44" height="10" fill="rgba(74,158,255,0.08)" rx="0"/>
+    <ellipse cx="930" cy="42" rx="22" ry="3" fill="rgba(74,158,255,0.1)"/>
+  </svg>
+
+  <div class="hero-gate">
+    <div class="gate-frame">
+      <span class="corner corner-tl"></span>
+      <span class="corner corner-tr"></span>
+      <span class="corner corner-bl"></span>
+      <span class="corner corner-br"></span>
+
+      <div class="hero-eyebrow">VOLUME XII · CELESTIAL ARCHIVE · YEAR 3847 OF THE JADE EMPEROR</div>
+
+      <h1 class="hero-title">天道档案馆</h1>
+      <span class="hero-hanzi">T I A N D A O &nbsp; A R C H I V E</span>
+
+      <p class="hero-desc">
+        A living record of cultivation paths, forgotten sects, and the eternal pursuit of the Dao —
+        preserved across ten thousand years in jade, scroll, and qi.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat-pill">
+          <span class="dot"></span>
+          <span>ENTRIES</span>
+          <span class="val">4,821</span>
+        </div>
+        <div class="stat-pill">
+          <span class="dot" style="background:var(--spirit)"></span>
+          <span>REALMS MAPPED</span>
+          <span class="val">12</span>
+        </div>
+        <div class="stat-pill">
+          <span class="dot" style="background:var(--jade)"></span>
+          <span>SECTS RECORDED</span>
+          <span class="val">340+</span>
+        </div>
+        <div class="stat-pill">
+          <span class="dot" style="background:var(--azure)"></span>
+          <span>CULTIVATORS</span>
+          <span class="val">∞</span>
+        </div>
+      </div>
+
+      <div class="hero-ctas">
+        <a href="#posts" class="btn btn-primary">⟨ Enter the Archive ⟩</a>
+        <a href="#" class="btn btn-secondary" onclick="openSearch();return false;">⌕ Seek Knowledge</a>
+      </div>
+    </div>
+
+    <div class="scroll-hint">
+      <span>DESCEND TO THE LIBRARY</span>
+      <span style="font-size:1.2rem;animation:float 1.5s ease-in-out infinite">▾</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SEARCH SHRINE ═══ -->
+<section class="search-shrine" id="search">
+  <div class="search-shrine-inner">
+    <div class="shrine-label">◆ CONSULT THE ORACLE OF SCROLLS ◆</div>
+
+    <div class="search-vessel">
+      <div class="search-rune">⌕</div>
+      <input type="text" placeholder="Seek any technique, character, realm, or sect…" id="search-input" oninput="handleSearchInput(this.value)">
+      <button>INVOKE</button>
+    </div>
+
+    <div class="search-tags">
+      <a href="#" class="tag tag-realm" onclick="filterTag(this,'realm')"><span>◎</span> Realms</a>
+      <a href="#" class="tag tag-sect" onclick="filterTag(this,'sect')"><span>⛩</span> Sects</a>
+      <a href="#" class="tag tag-artifact" onclick="filterTag(this,'artifact')"><span>⚗</span> Artifacts</a>
+      <a href="#" class="tag tag-technique" onclick="filterTag(this,'technique')"><span>☽</span> Techniques</a>
+      <a href="#" class="tag tag-story" onclick="filterTag(this,'story')"><span>📜</span> Chronicles</a>
+      <a href="#" class="tag tag-realm" style="border-color:var(--spirit-dim);color:var(--spirit)" onclick="filterTag(this,'character')"><span>⚔</span> Characters</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MAIN CONTENT ═══ -->
+<main id="posts">
+  <div class="main-grid">
+
+    <!-- ── LEFT: Feed ── -->
+    <div class="feed">
+
+      <div class="section-header">
+        <span class="section-title">◈ LATEST TRANSMISSIONS</span>
+        <span class="section-rule"></span>
+        <span class="section-rune">[ SCROLL 1–7 OF 4,821 ]</span>
+      </div>
+
+      <!-- Featured scroll -->
+      <article class="featured-scroll" onclick="this.style.borderColor='var(--gold)'">
+        <div class="scroll-watermark">道</div>
+        <div class="scroll-badge"><span class="scroll-badge-dot"></span>FEATURED JADE SLIP</div>
+        <h2 class="scroll-title">The Nine Heavens Sword Manual: A Complete Analysis of the Azure Firmament Sect's Forbidden Techniques</h2>
+        <p class="scroll-excerpt">
+          Within the sealed vault of the Azure Firmament Sect lies a sword manual that no cultivator below the Immortal Realm may safely read. Its pages, woven from the sinew of fallen celestial beasts and inscribed with qi-condensed calligraphy, contain seventeen sword intents capable of rending the very fabric of the mortal realm. This record presents a full exegesis…
+        </p>
+        <div class="scroll-meta">
+          <span class="scroll-meta-item">📅 <span class="accent">3rd Day, 9th Moon</span></span>
+          <span class="scroll-meta-item">✦ <span class="accent">Sword Dao Archivist</span></span>
+          <span class="scroll-meta-item">👁 <span class="accent">12.4k cultivators</span></span>
+          <span class="scroll-realm">IMMORTAL REALM</span>
+        </div>
+      </article>
+
+      <!-- Post grid -->
+      <div class="post-grid">
+
+        <article class="jade-slip">
+          <div class="slip-category">
+            <span class="cat-dot" style="background:var(--spirit)"></span>
+            <span style="color:var(--spirit)">TECHNIQUE · CULTIVATION METHOD</span>
+          </div>
+          <h3 class="slip-title">Breaking Into the Core Formation Stage: Seven Methods the Manuals Won't Tell You</h3>
+          <p class="slip-excerpt">The bottleneck between Foundation Establishment and Core Formation has claimed a thousand geniuses. This entry catalogues unconventional methods observed in ISSTH, Against the Gods, and I Shall Seal the Heavens…</p>
+          <div class="slip-footer">
+            <span>Core Formation Archivist</span>
+            <span class="slip-qi">☯ 890 qi</span>
+          </div>
+        </article>
+
+        <article class="jade-slip">
+          <div class="slip-category">
+            <span class="cat-dot" style="background:var(--gold)"></span>
+            <span style="color:var(--gold)">SECT · LORE COMPENDIUM</span>
+          </div>
+          <h3 class="slip-title">The Rogue Sects of the Western Desolation: Hidden Powers Beyond the Great Sects</h3>
+          <p class="slip-excerpt">The Western Desolation is no wasteland. Beneath its cracked earth and blood-red skies, twelve rogue sects have maintained power through cunning rather than strength — their cultivation methods heretical by Heaven's law, their survival a masterwork of political intrigue…</p>
+          <div class="slip-footer">
+            <span>Sect Historian</span>
+            <span class="slip-qi" style="color:var(--gold)">☯ 2.1k qi</span>
+          </div>
+        </article>
+
+        <article class="jade-slip">
+          <div class="slip-category">
+            <span class="cat-dot" style="background:var(--jade)"></span>
+            <span style="color:var(--jade)">ARTIFACT · CLASSIFIED RECORD</span>
+          </div>
+          <h3 class="slip-title">Heaven-Defying Cauldrons: Ranking the Top 10 Alchemy Vessels Across Cultivation Novels</h3>
+          <p class="slip-excerpt">From the Triquetra Cauldron of Jiang Chen to the Nine Dragons Divine Cauldron of the Emperor, these vessels transcend tool status — they are living artifacts with autonomous consciousness and catastrophic potential…</p>
+          <div class="slip-footer">
+            <span>Pill Dao Scholar</span>
+            <span class="slip-qi" style="color:var(--jade)">☯ 445 qi</span>
+          </div>
+        </article>
+
+        <article class="jade-slip">
+          <div class="slip-category">
+            <span class="cat-dot" style="background:var(--crimson)"></span>
+            <span style="color:var(--crimson)">CHRONICLE · POWER RANKING</span>
+          </div>
+          <h3 class="slip-title">Protagonist Power Progression Ranked: From Mortal to Peak Immortal Emperor in 3,000 Chapters</h3>
+          <p class="slip-excerpt">A quantitative analysis of cultivation speed across 40 Xianxia protagonists, measuring qi refinement rate, bottleneck duration, and tribulation survival probability. Wei Wuxian's ascent remains statistically anomalous…</p>
+          <div class="slip-footer">
+            <span>Statistical Cultivator</span>
+            <span class="slip-qi" style="color:var(--crimson)">☯ 3.7k qi</span>
+          </div>
+        </article>
+
+        <article class="jade-slip">
+          <div class="slip-category">
+            <span class="cat-dot" style="background:var(--azure)"></span>
+            <span style="color:var(--azure)">REALM · COSMOLOGY</span>
+          </div>
+          <h3 class="slip-title">Mapping the Three Thousand Worlds: A Comparative Cosmology of Major Xianxia Universes</h3>
+          <p class="slip-excerpt">The structure of the cultivation cosmos varies wildly — from MDZS's mortal-spirit divide to Er Gen's multi-realm membrane theory. We attempt a unified map of the heavenly realms as depicted across twelve seminal works…</p>
+          <div class="slip-footer">
+            <span>Heavenly Cartographer</span>
+            <span class="slip-qi" style="color:var(--azure)">☯ 1.2k qi</span>
+          </div>
+        </article>
+
+        <article class="jade-slip">
+          <div class="slip-category">
+            <span class="cat-dot" style="background:var(--spirit)"></span>
+            <span style="color:var(--spirit)">WORLDBUILDING · PHILOSOPHY</span>
+          </div>
+          <h3 class="slip-title">The Dao of Karma: How Heavenly Tribulation Functions as a Moral Equilibrium System</h3>
+          <p class="slip-excerpt">Why do the Heavens punish? A philosophical investigation into the role of karmic debt, sin accumulation, and tribulation lightning as both narrative device and cosmological law in Chinese cultivation fiction…</p>
+          <div class="slip-footer">
+            <span>Dao Philosopher</span>
+            <span class="slip-qi" style="color:var(--spirit)">☯ 678 qi</span>
+          </div>
+        </article>
+
+      </div>
+
+      <div class="load-more">
+        <button class="btn-ghost">☰ RETRIEVE MORE SCROLLS FROM THE VAULT</button>
+      </div>
+    </div>
+
+    <!-- ── RIGHT: Sidebar ── -->
+    <aside class="sidebar">
+
+      <!-- Sect Edict -->
+      <div class="panel edict-panel">
+        <div class="panel-title">📯 SECT EDICT</div>
+        <div class="edict-scroll">
+          The Archive now accepts submissions from all cultivation paths. Whether your knowledge stems from orthodox sects or demonic cultivation, all lore is welcome — provided it advances the collective understanding of the Dao.
+        </div>
+        <div class="edict-sign">— The Grand Archivist · Sealed in the 3rd Moon</div>
+      </div>
+
+      <!-- Cultivation Paths (Categories) -->
+      <div class="panel">
+        <div class="panel-title">⚡ CULTIVATION PATHS</div>
+        <div class="realm-list">
+          <div class="realm-item">
+            <div class="realm-sigil" style="border-color:var(--azure);color:var(--azure)">◎</div>
+            <div class="realm-info">
+              <div class="realm-name">REALM COSMOLOGY</div>
+              <div class="realm-bar-wrap"><div class="realm-bar" style="width:88%;background:var(--azure)"></div></div>
+            </div>
+            <span class="realm-count" style="color:var(--azure)">340</span>
+          </div>
+          <div class="realm-item">
+            <div class="realm-sigil" style="border-color:var(--gold);color:var(--gold)">⛩</div>
+            <div class="realm-info">
+              <div class="realm-name">SECT ARCHIVES</div>
+              <div class="realm-bar-wrap"><div class="realm-bar" style="width:72%;background:var(--gold)"></div></div>
+            </div>
+            <span class="realm-count" style="color:var(--gold)">280</span>
+          </div>
+          <div class="realm-item">
+            <div class="realm-sigil" style="border-color:var(--spirit);color:var(--spirit)">☽</div>
+            <div class="realm-info">
+              <div class="realm-name">TECHNIQUES</div>
+              <div class="realm-bar-wrap"><div class="realm-bar" style="width:95%;background:var(--spirit)"></div></div>
+            </div>
+            <span class="realm-count" style="color:var(--spirit)">640</span>
+          </div>
+          <div class="realm-item">
+            <div class="realm-sigil" style="border-color:var(--jade);color:var(--jade)">⚗</div>
+            <div class="realm-info">
+              <div class="realm-name">ARTIFACTS</div>
+              <div class="realm-bar-wrap"><div class="realm-bar" style="width:55%;background:var(--jade)"></div></div>
+            </div>
+            <span class="realm-count" style="color:var(--jade)">213</span>
+          </div>
+          <div class="realm-item">
+            <div class="realm-sigil" style="border-color:var(--crimson);color:var(--crimson)">⚔</div>
+            <div class="realm-info">
+              <div class="realm-name">CHARACTERS</div>
+              <div class="realm-bar-wrap"><div class="realm-bar" style="width:80%;background:var(--crimson)"></div></div>
+            </div>
+            <span class="realm-count" style="color:var(--crimson)">415</span>
+          </div>
+          <div class="realm-item">
+            <div class="realm-sigil" style="border-color:var(--text-muted);color:var(--text-muted)">📜</div>
+            <div class="realm-info">
+              <div class="realm-name">CHRONICLES</div>
+              <div class="realm-bar-wrap"><div class="realm-bar" style="width:62%;background:var(--text-muted)"></div></div>
+            </div>
+            <span class="realm-count">180</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Most-read ranking -->
+      <div class="panel">
+        <div class="panel-title">🏆 HEAVENLY RANKINGS</div>
+        <div class="rank-list">
+          <div class="rank-item">
+            <span class="rank-num gold-num">①</span>
+            <span class="rank-title">The Complete Cultivation Stage Roadmap: Qi Condensation to Daoist Ancestor</span>
+            <span class="rank-views">48.2k</span>
+          </div>
+          <div class="rank-item">
+            <span class="rank-num silver-num">②</span>
+            <span class="rank-title">Top 50 Xianxia Novels Ranked by World-Building Depth</span>
+            <span class="rank-views">31.7k</span>
+          </div>
+          <div class="rank-item">
+            <span class="rank-num bronze-num">③</span>
+            <span class="rank-title">Meng Hao vs Wei Wuxian: A Philosophical Comparison</span>
+            <span class="rank-views">22.1k</span>
+          </div>
+          <div class="rank-item">
+            <span class="rank-num" style="color:var(--text-muted)">④</span>
+            <span class="rank-title">Five Types of Protagonist Cheat Items and Their Story Functions</span>
+            <span class="rank-views">18.4k</span>
+          </div>
+          <div class="rank-item">
+            <span class="rank-num" style="color:var(--text-muted)">⑤</span>
+            <span class="rank-title">Demonic Cultivation: Why the Forbidden Path Produces the Strongest</span>
+            <span class="rank-views">15.9k</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick paths -->
+      <div class="panel">
+        <div class="panel-title">🗺 QUICK PATHS</div>
+        <div class="path-grid">
+          <a href="#" class="path-item"><span class="path-icon">📚</span>NOVELS</a>
+          <a href="#" class="path-item"><span class="path-icon">⚔</span>CHARACTERS</a>
+          <a href="#" class="path-item"><span class="path-icon">🗺</span>MAPS</a>
+          <a href="#" class="path-item"><span class="path-icon">⚗</span>PILLS</a>
+          <a href="#" class="path-item"><span class="path-icon">☽</span>ARRAYS</a>
+          <a href="#" class="path-item"><span class="path-icon">🐉</span>BEASTS</a>
+          <a href="#" class="path-item"><span class="path-icon">✦</span>TALISMANS</a>
+          <a href="#" class="path-item"><span class="path-icon">📯</span>WRITE</a>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+</main>
+
+<!-- ═══ REALMS SHOWCASE ═══ -->
+<section class="realms-section" id="realms">
+  <div class="realms-inner">
+    <div class="section-header">
+      <span class="section-title">◈ THE TWELVE GREAT REALMS OF CULTIVATION</span>
+      <span class="section-rule"></span>
+      <span class="section-rune">[ BROWSE BY PATH ]</span>
+    </div>
+    <div class="realms-grid">
+      <a class="realm-card rc-azure" href="#">
+        <span class="r-icon">🌌</span>
+        <span class="r-name">MORTAL REALM</span>
+        <span class="r-sub">Qi Condensation · Foundation</span>
+        <span class="r-count">820 entries</span>
+      </a>
+      <a class="realm-card rc-gold" href="#">
+        <span class="r-icon">⛩</span>
+        <span class="r-name">SECT CHRONICLES</span>
+        <span class="r-sub">Orthodoxy · Rogue · Demonic</span>
+        <span class="r-count">280 entries</span>
+      </a>
+      <a class="realm-card rc-jade" href="#">
+        <span class="r-icon">⚗</span>
+        <span class="r-name">ALCHEMY DAO</span>
+        <span class="r-sub">Pills · Cauldrons · Ingredients</span>
+        <span class="r-count">195 entries</span>
+      </a>
+      <a class="realm-card rc-spirit" href="#">
+        <span class="r-icon">☽</span>
+        <span class="r-name">TECHNIQUE VAULT</span>
+        <span class="r-sub">Sword · Body · Soul · Array</span>
+        <span class="r-count">640 entries</span>
+      </a>
+      <a class="realm-card rc-crimson" href="#">
+        <span class="r-icon">⚔</span>
+        <span class="r-name">WAR ARCHIVES</span>
+        <span class="r-sub">Battles · Strategy · Generals</span>
+        <span class="r-count">143 entries</span>
+      </a>
+      <a class="realm-card rc-muted" href="#">
+        <span class="r-icon">🐉</span>
+        <span class="r-name">SPIRIT BEASTS</span>
+        <span class="r-sub">Bloodlines · Contracts · Lore</span>
+        <span class="r-count">98 entries</span>
+      </a>
+      <a class="realm-card rc-azure" href="#">
+        <span class="r-icon">✦</span>
+        <span class="r-name">TALISMAN ARTS</span>
+        <span class="r-sub">Runes · Arrays · Seals</span>
+        <span class="r-count">127 entries</span>
+      </a>
+      <a class="realm-card rc-gold" href="#">
+        <span class="r-icon">👑</span>
+        <span class="r-name">IMMORTAL REALM</span>
+        <span class="r-sub">Nascent Soul → Immortal Emperor</span>
+        <span class="r-count">210 entries</span>
+      </a>
+      <a class="realm-card rc-jade" href="#">
+        <span class="r-icon">📜</span>
+        <span class="r-name">NOVEL REVIEWS</span>
+        <span class="r-sub">Analysis · Rankings · Guides</span>
+        <span class="r-count">310 entries</span>
+      </a>
+      <a class="realm-card rc-spirit" href="#">
+        <span class="r-icon">🌺</span>
+        <span class="r-name">PHILOSOPHY DAO</span>
+        <span class="r-sub">Karma · Heaven's Will · Fate</span>
+        <span class="r-count">88 entries</span>
+      </a>
+      <a class="realm-card rc-crimson" href="#">
+        <span class="r-icon">💀</span>
+        <span class="r-name">FORBIDDEN ARTS</span>
+        <span class="r-sub">Demonic · Blood · Soul-Theft</span>
+        <span class="r-count">72 entries</span>
+      </a>
+      <a class="realm-card rc-muted" href="#">
+        <span class="r-icon">🗺</span>
+        <span class="r-name">CARTOGRAPHY</span>
+        <span class="r-sub">Realm Maps · Sect Territories</span>
+        <span class="r-count">44 entries</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer">
+  <div class="footer-seal">☯</div>
+  <div class="footer-name">天道档案馆 · Tiandao Archive</div>
+  <div class="footer-sub">PRESERVING THE DAO SINCE THE THIRD AGE OF HEAVEN · EST. YEAR 1 OF THE JADE CALENDAR</div>
+  <div class="footer-links">
+    <a href="#">About the Archive</a>
+    <a href="#">Submit a Record</a>
+    <a href="#">Cultivation Guidelines</a>
+    <a href="#">Contact the Grand Archivist</a>
+    <a href="#">API Access</a>
+    <a href="#">Open Source</a>
+  </div>
+  <div class="footer-copy">© TIANDAO ARCHIVE · ALL RECORDS SEALED UNDER CELESTIAL LAW · UNAUTHORIZED REPRODUCTION PUNISHABLE BY TRIBULATION LIGHTNING</div>
+</footer>
+
+<!-- ═══ SEARCH MODAL ═══ -->
+<div class="modal-overlay" id="search-modal" onclick="closeSearchOnOverlay(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="search-rune">⌕</div>
+      <input type="text" placeholder="Seek any record in the heavenly library…" id="modal-search" autofocus oninput="liveSearch(this.value)">
+      <button class="modal-close" onclick="closeSearch()">✕</button>
+    </div>
+    <div class="modal-results" id="modal-results">
+      <div class="modal-section-label">◈ RECENT CONSULTATIONS</div>
+      <div class="result-row">
+        <span class="result-icon">📜</span>
+        <div class="result-info">
+          <div class="result-title">Nine Heavens Sword Manual</div>
+          <div class="result-sub">Technique · Azure Firmament Sect</div>
+        </div>
+        <span class="result-tag">IMMORTAL</span>
+      </div>
+      <div class="result-row">
+        <span class="result-icon">⛩</span>
+        <div class="result-info">
+          <div class="result-title">Azure Firmament Sect — Full Lore Entry</div>
+          <div class="result-sub">Sect · Orthodox · Eastern Continent</div>
+        </div>
+        <span class="result-tag">SECT</span>
+      </div>
+      <div class="result-row">
+        <span class="result-icon">⚗</span>
+        <div class="result-info">
+          <div class="result-title">Nine-Revolution Golden Pill — Alchemy Record</div>
+          <div class="result-sub">Artifact · Pill Dao · Rank 9</div>
+        </div>
+        <span class="result-tag">ARTIFACT</span>
+      </div>
+      <div class="modal-section-label" style="margin-top:0.5rem">◈ POPULAR SEARCHES</div>
+      <div class="result-row">
+        <span class="result-icon">🌌</span>
+        <div class="result-info">
+          <div class="result-title">Cultivation Stage Roadmap</div>
+          <div class="result-sub">Realm · 48,200 consultations</div>
+        </div>
+        <span class="result-tag">REALM</span>
+      </div>
+      <div class="result-row">
+        <span class="result-icon">⚔</span>
+        <div class="result-info">
+          <div class="result-title">Wei Wuxian — Character Record</div>
+          <div class="result-sub">Character · MDZS · Yiling Patriarch</div>
+        </div>
+        <span class="result-tag">CHARACTER</span>
+      </div>
+      <div class="result-row">
+        <span class="result-icon">☽</span>
+        <div class="result-info">
+          <div class="result-title">Sword Dao: Complete Path Analysis</div>
+          <div class="result-sub">Technique · Sword Cultivation</div>
+        </div>
+        <span class="result-tag">TECHNIQUE</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════
+   QI PARTICLE SYSTEM
+   ════════════════════════════════════ */
+const canvas = document.getElementById('qi-canvas');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const COLORS = [
+  'rgba(201,162,39,',
+  'rgba(62,201,138,',
+  'rgba(74,158,255,',
+  'rgba(167,139,250,',
+];
+
+class Particle {
+  constructor() { this.reset(true); }
+  reset(init) {
+    this.x = Math.random() * canvas.width;
+    this.y = init ? Math.random() * canvas.height : canvas.height + 10;
+    this.size = Math.random() * 2 + 0.5;
+    this.speedY = -(Math.random() * 0.4 + 0.1);
+    this.speedX = (Math.random() - 0.5) * 0.15;
+    this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    this.alpha = Math.random() * 0.4 + 0.05;
+    this.life = 0;
+    this.maxLife = 200 + Math.random() * 300;
+    this.twinkle = Math.random() * Math.PI * 2;
+  }
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    this.life++;
+    this.twinkle += 0.03;
+    if (this.life > this.maxLife || this.y < -10) this.reset(false);
+  }
+  draw() {
+    const a = this.alpha * (0.7 + 0.3 * Math.sin(this.twinkle)) * Math.min(1, this.life / 30) * Math.min(1, (this.maxLife - this.life) / 30);
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = this.color + a + ')';
+    ctx.fill();
+  }
+}
+
+const particles = Array.from({length: 80}, () => new Particle());
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+/* ════════════════════════════════════
+   SEARCH MODAL
+   ════════════════════════════════════ */
+function openSearch() {
+  document.getElementById('search-modal').classList.add('open');
+  setTimeout(() => document.getElementById('modal-search').focus(), 100);
+}
+function closeSearch() {
+  document.getElementById('search-modal').classList.remove('open');
+}
+function closeSearchOnOverlay(e) {
+  if (e.target === document.getElementById('search-modal')) closeSearch();
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openSearch(); }
+  if (e.key === 'Escape') closeSearch();
+});
+
+function liveSearch(val) {
+  // Stub: in a real app this would debounce and call the API
+  const results = document.getElementById('modal-results');
+  if (val.length < 2) return;
+  results.querySelector('.modal-section-label').textContent = `◈ SEARCHING FOR "${val.toUpperCase()}"…`;
+}
+
+function handleSearchInput(val) { /* inline search stub */ }
+
+/* ════════════════════════════════════
+   TAG FILTER
+   ════════════════════════════════════ */
+function filterTag(el, type) {
+  document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  // In a real app: filter post grid by type
+  return false;
+}
+
+/* ════════════════════════════════════
+   SCROLL ANIMATION — Animate realm bars on scroll
+   ════════════════════════════════════ */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.querySelectorAll('.realm-bar').forEach(bar => {
+        bar.style.width = bar.style.width; // trigger repaint
+      });
+    }
+  });
+}, { threshold: 0.2 });
+
+document.querySelectorAll('.panel').forEach(p => observer.observe(p));
+
+/* Subtle parallax on hero mountains */
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY;
+  const mountains = document.querySelector('.hero-mountains');
+  if (mountains) mountains.style.transform = `translateY(${scrolled * 0.15}px)`;
+});
+</script>
+</body>
+</html>
